@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Black & Gold Barber | Painel Administrativo</title>
+    <style>
+      :root {
+        --bg-primary: #050608;
+        --bg-secondary: #0f1117;
+        --accent: #cba135;
+        --accent-strong: #f1d27a;
+        --text: #f5f5f5;
+        --muted: #9ca3af;
+        --success: #3dd79c;
+        --warning: #ffd166;
+        --danger: #ff6b6b;
+        --radius-lg: 24px;
+        --radius-md: 16px;
+        --radius-sm: 10px;
+        --shadow-soft: 0 24px 70px rgba(0, 0, 0, 0.45);
+        --shadow-hard: 0 14px 35px rgba(0, 0, 0, 0.6);
+        --transition-base: all 0.3s ease;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Poppins", "Segoe UI", sans-serif;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, rgba(203, 161, 53, 0.1), transparent 40%),
+          radial-gradient(circle at bottom right, rgba(203, 161, 53, 0.06), transparent 40%),
+          var(--bg-primary);
+        color: var(--text);
+        display: grid;
+        grid-template-columns: 280px 1fr;
+      }
+
+      body.auth-locked {
+        display: block;
+      }
+
+      .login-screen {
+        grid-column: 1 / -1;
+        min-height: 100vh;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1.5rem;
+      }
+
+      .login-screen.active {
+        display: flex;
+      }
+
+      .login-card {
+        width: min(420px, 100%);
+        background: rgba(10, 12, 16, 0.82);
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(203, 161, 53, 0.22);
+        padding: 2.4rem;
+        box-shadow: var(--shadow-soft);
+        display: grid;
+        gap: 1.8rem;
+        text-align: center;
+      }
+
+      .login-card h1 {
+        font-size: 1.9rem;
+      }
+
+      .login-card p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .login-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-weight: 700;
+        letter-spacing: 0.08rem;
+      }
+
+      .login-brand span {
+        color: var(--accent);
+      }
+
+      .login-card form {
+        display: grid;
+        gap: 1rem;
+        text-align: left;
+      }
+
+      .login-card label {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .login-card input {
+        background: rgba(5, 6, 8, 0.85);
+        border: 1px solid rgba(203, 161, 53, 0.22);
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 0.8rem;
+        color: var(--text);
+        transition: var(--transition-base);
+      }
+
+      .login-card input:focus {
+        outline: none;
+        border-color: rgba(203, 161, 53, 0.6);
+        box-shadow: 0 0 0 3px rgba(203, 161, 53, 0.18);
+      }
+
+      .login-actions {
+        display: grid;
+        gap: 0.6rem;
+      }
+
+      .login-error {
+        color: var(--danger);
+        font-size: 0.85rem;
+        min-height: 1.2rem;
+      }
+
+      aside {
+        background: rgba(10, 12, 16, 0.8);
+        border-right: 1px solid rgba(203, 161, 53, 0.15);
+        backdrop-filter: blur(14px);
+        padding: 2.5rem 1.8rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2.4rem;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+
+      .brand {
+        font-size: 1.3rem;
+        font-weight: 700;
+        letter-spacing: 0.08rem;
+        text-transform: uppercase;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .brand span {
+        color: var(--accent);
+      }
+
+      .side-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+      }
+
+      .side-nav a {
+        color: var(--muted);
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        transition: var(--transition-base);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .side-nav a:hover,
+      .side-nav a.active {
+        color: var(--accent-strong);
+        background: rgba(203, 161, 53, 0.12);
+      }
+
+      .logout-btn {
+        margin-top: auto;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(203, 161, 53, 0.3);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 600;
+        transition: var(--transition-base);
+      }
+
+      .logout-btn:hover {
+        background: rgba(203, 161, 53, 0.1);
+        color: var(--accent-strong);
+      }
+
+      main {
+        padding: 2.5rem 3rem;
+        display: grid;
+        gap: 2.5rem;
+        background: rgba(5, 6, 8, 0.4);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.4rem;
+      }
+
+      .page-title h1 {
+        font-size: clamp(2rem, 2.8vw, 2.6rem);
+        margin-bottom: 0.4rem;
+      }
+
+      .page-title p {
+        color: var(--muted);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      button {
+        font-family: inherit;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.7rem 1.2rem;
+        border-radius: 999px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-base);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+        color: #171717;
+        box-shadow: var(--shadow-hard);
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 1px solid rgba(203, 161, 53, 0.4);
+        color: var(--accent-strong);
+      }
+
+      .btn-outline:hover {
+        background: rgba(203, 161, 53, 0.12);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 40px rgba(203, 161, 53, 0.35);
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.6rem;
+      }
+
+      .stat-card {
+        background: rgba(10, 12, 16, 0.78);
+        border-radius: var(--radius-lg);
+        padding: 1.6rem;
+        border: 1px solid rgba(203, 161, 53, 0.18);
+        box-shadow: var(--shadow-soft);
+        display: grid;
+        gap: 0.6rem;
+        transition: var(--transition-base);
+      }
+
+      .stat-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(203, 161, 53, 0.4);
+      }
+
+      .stat-card span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .stat-card strong {
+        font-size: 1.8rem;
+        color: var(--accent-strong);
+      }
+
+      section {
+        scroll-margin-top: 1.5rem;
+      }
+
+      .card-shell {
+        background: rgba(10, 12, 16, 0.82);
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(203, 161, 53, 0.18);
+        box-shadow: var(--shadow-soft);
+        padding: 1.8rem;
+        display: grid;
+        gap: 1.4rem;
+      }
+
+      .table-card {
+        background: rgba(10, 12, 16, 0.82);
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(203, 161, 53, 0.18);
+        box-shadow: var(--shadow-soft);
+        padding: 1.8rem;
+        display: grid;
+        gap: 1.4rem;
+      }
+
+      .table-card header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+      }
+
+      .filters input,
+      .filters select {
+        background: rgba(5, 6, 8, 0.75);
+        border: 1px solid rgba(203, 161, 53, 0.22);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem 0.8rem;
+        color: var(--text);
+        min-width: 160px;
+        transition: var(--transition-base);
+      }
+
+      .filters input:focus,
+      .filters select:focus {
+        outline: none;
+        border-color: rgba(203, 161, 53, 0.65);
+        box-shadow: 0 0 0 3px rgba(203, 161, 53, 0.18);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead tr {
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.08rem;
+        color: var(--muted);
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.9rem 0.6rem;
+        border-bottom: 1px solid rgba(203, 161, 53, 0.12);
+      }
+
+      tbody tr:hover {
+        background: rgba(203, 161, 53, 0.08);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .status-pendente {
+        background: rgba(203, 161, 53, 0.15);
+        color: var(--accent-strong);
+      }
+
+      .status-confirmado {
+        background: rgba(61, 215, 156, 0.18);
+        color: var(--success);
+      }
+
+      .status-concluido {
+        background: rgba(61, 166, 215, 0.2);
+        color: #4dc3ff;
+      }
+
+      .status-cancelado {
+        background: rgba(255, 107, 107, 0.18);
+        color: var(--danger);
+      }
+
+      .table-actions {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+      }
+
+      .table-actions select {
+        background: rgba(5, 6, 8, 0.75);
+        border: 1px solid rgba(203, 161, 53, 0.22);
+        border-radius: var(--radius-sm);
+        padding: 0.4rem 0.6rem;
+        color: var(--text);
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: none;
+        background: rgba(203, 161, 53, 0.14);
+        color: var(--accent-strong);
+        cursor: pointer;
+        transition: var(--transition-base);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+      }
+
+      .icon-btn:hover {
+        background: rgba(203, 161, 53, 0.28);
+      }
+
+      .icon-btn.whatsapp-btn {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+        color: #171717;
+        box-shadow: var(--shadow-hard);
+        font-weight: 700;
+      }
+
+      .icon-btn.whatsapp-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 30px rgba(203, 161, 53, 0.32);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--muted);
+      }
+
+      .settings-card h2 {
+        font-size: 1.6rem;
+      }
+
+      .settings-grid {
+        display: grid;
+        gap: 1.2rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .settings-grid .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .settings-grid label {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .settings-grid input,
+      .settings-grid textarea,
+      .settings-grid select {
+        background: rgba(5, 6, 8, 0.75);
+        border: 1px solid rgba(203, 161, 53, 0.22);
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 0.8rem;
+        color: var(--text);
+        transition: var(--transition-base);
+      }
+
+      .settings-grid textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .settings-grid input:focus,
+      .settings-grid textarea:focus,
+      .settings-grid select:focus {
+        outline: none;
+        border-color: rgba(203, 161, 53, 0.6);
+        box-shadow: 0 0 0 3px rgba(203, 161, 53, 0.15);
+      }
+
+      .settings-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .settings-hint {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      footer {
+        margin-top: auto;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+
+      .toast {
+        position: fixed;
+        right: 2rem;
+        bottom: 2rem;
+        padding: 1rem 1.4rem;
+        border-radius: var(--radius-md);
+        background: rgba(5, 6, 8, 0.92);
+        border: 1px solid rgba(203, 161, 53, 0.35);
+        color: var(--accent-strong);
+        box-shadow: var(--shadow-hard);
+        transform: translateY(150%);
+        opacity: 0;
+        transition: var(--transition-base);
+        z-index: 99;
+      }
+
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .mobile-sidebar-toggle {
+        display: none;
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        z-index: 120;
+        background: rgba(203, 161, 53, 0.95);
+        color: #171717;
+        border: none;
+        border-radius: 12px;
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+        cursor: pointer;
+        box-shadow: var(--shadow-hard);
+      }
+
+      @media (max-width: 1100px) {
+        body {
+          grid-template-columns: 1fr;
+        }
+
+        aside {
+          position: fixed;
+          left: -320px;
+          top: 0;
+          height: 100vh;
+          z-index: 110;
+          transition: var(--transition-base);
+          max-width: 280px;
+        }
+
+        aside.open {
+          left: 0;
+        }
+
+        main {
+          padding: 1.5rem;
+        }
+
+        .cards-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .mobile-sidebar-toggle {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .login-screen {
+          padding: 2.5rem 1.2rem;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .table-card header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .filters {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .table-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        table {
+          font-size: 0.85rem;
+        }
+
+        .settings-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 540px) {
+        .toast {
+          right: 1rem;
+          left: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="mobile-sidebar-toggle" aria-label="Abrir menu">☰</button>
+    <aside>
+      <div class="brand">
+        <span>Black</span>
+        & Gold Barber
+      </div>
+      <nav class="side-nav">
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#reservas">Reservas</a>
+        <a href="#configuracoes">Configurações</a>
+        <a href="index.html">Ver site</a>
+      </nav>
+      <footer>© <span id="currentYear"></span> Black & Gold Barber.</footer>
+    </aside>
+    <main>
+      <header>
+        <div class="page-title">
+          <h1>Painel de Reservas</h1>
+          <p>Gerencie a agenda em tempo real, atualize status e mantenha o fluxo da barbearia impecável.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" type="button" id="exportCsv">Exportar CSV</button>
+          <button class="btn btn-primary" type="button" id="syncData">Sincronizar dados</button>
+        </div>
+      </header>
+
+      <section class="cards-grid" id="dashboard">
+        <article class="stat-card">
+          <span>Reservas totais</span>
+          <strong id="totalCount">0</strong>
+          <small style="color: var(--muted);">Últimas 24h</small>
+        </article>
+        <article class="stat-card">
+          <span>Confirmadas</span>
+          <strong id="confirmedCount">0</strong>
+          <small style="color: var(--success);">Status atualizado</small>
+        </article>
+        <article class="stat-card">
+          <span>Pendentes</span>
+          <strong id="pendingCount">0</strong>
+          <small style="color: var(--accent-strong);">Aguardando contato</small>
+        </article>
+        <article class="stat-card">
+          <span>Canceladas</span>
+          <strong id="canceledCount">0</strong>
+          <small style="color: var(--danger);">Reagir com ofertas</small>
+        </article>
+      </section>
+
+      <section class="table-card" id="reservas">
+        <header>
+          <div>
+            <h2>Reservas recentes</h2>
+            <p style="color: var(--muted); font-size: 0.9rem;">Atualize status, organize e mantenha clientes informados.</p>
+          </div>
+          <div class="filters">
+            <input type="search" id="searchInput" placeholder="Buscar por cliente, serviço ou barbeiro" aria-label="Buscar reservas" />
+            <select id="statusFilter" aria-label="Filtrar por status">
+              <option value="">Todos os status</option>
+              <option value="Pendente">Pendentes</option>
+              <option value="Confirmado">Confirmadas</option>
+              <option value="Concluído">Concluídas</option>
+              <option value="Cancelado">Canceladas</option>
+            </select>
+            <select id="barberFilter" aria-label="Filtrar por barbeiro">
+              <option value="">Todos os barbeiros</option>
+              <option value="Bruno Alves">Bruno Alves</option>
+              <option value="Henrique Souza">Henrique Souza</option>
+              <option value="Igor Campos">Igor Campos</option>
+              <option value="Luan Ribeiro">Luan Ribeiro</option>
+            </select>
+          </div>
+        </header>
+        <div class="table-wrapper">
+          <table aria-describedby="reservas">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Barbeiro</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentsTable"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyState" hidden>
+          Nenhuma reserva encontrada com os filtros atuais. Ajuste os filtros ou aguarde novos agendamentos.
+        </div>
+      </section>
+
+      <section class="card-shell settings-card" id="configuracoes">
+        <header style="display: flex; flex-direction: column; gap: 0.35rem;">
+          <h2>Configurações gerais</h2>
+          <p class="settings-hint">Ajuste informações institucionais, horários e integrações. As alterações são salvas localmente.</p>
+        </header>
+        <form id="settingsForm" class="settings-grid">
+          <div class="form-group">
+            <label for="businessName">Nome da barbearia</label>
+            <input id="businessName" name="businessName" placeholder="Black & Gold Barber" />
+          </div>
+          <div class="form-group">
+            <label for="businessPhone">WhatsApp principal</label>
+            <input id="businessPhone" name="businessPhone" placeholder="(11) 4000-1234" />
+          </div>
+          <div class="form-group">
+            <label for="businessEmail">E-mail de contato</label>
+            <input id="businessEmail" name="businessEmail" type="email" placeholder="contato@blackgoldbarber.com" />
+          </div>
+          <div class="form-group">
+            <label for="businessHours">Horário de atendimento</label>
+            <input id="businessHours" name="businessHours" placeholder="Terça a Sábado • 10h às 21h" />
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="businessAddress">Endereço</label>
+            <textarea id="businessAddress" name="businessAddress" placeholder="Rua do Estilo, 123 • Centro • São Paulo"></textarea>
+          </div>
+        </form>
+        <div class="settings-actions">
+          <button class="btn btn-primary" type="button" id="saveSettings">Salvar alterações</button>
+          <button class="btn btn-outline" type="button" id="clearSettings">Limpar</button>
+        </div>
+      </section>
+
+      <section class="card-shell settings-card" id="equipe">
+        <header style="display: flex; flex-direction: column; gap: 0.35rem;">
+          <h2>Equipe de barbeiros</h2>
+          <p class="settings-hint">Adicione ou remova barbeiros disponíveis para seleção no site.</p>
+        </header>
+        <div class="settings-grid" style="align-items: start;">
+          <div class="form-group" style="grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 0.6rem;">
+            <input id="newBarberName" placeholder="Nome do barbeiro" />
+            <button class="btn btn-primary" type="button" id="addBarberBtn">Adicionar</button>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Barbeiros cadastrados</label>
+            <ul id="barbersList" style="list-style: none; display: grid; gap: 0.6rem; padding: 0;">
+              <!-- Itens gerados dinamicamente -->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-shell settings-card" id="horarios">
+        <header style="display: flex; flex-direction: column; gap: 0.35rem;">
+          <h2>Horários disponíveis</h2>
+          <p class="settings-hint">Defina os horários que os clientes podem escolher no agendamento.</p>
+        </header>
+        <div class="settings-grid" style="align-items: start;">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Seleção de horários (intervalos de 30 min)</label>
+            <div id="timesGrid" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem;"></div>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto auto; gap: 0.6rem;">
+            <input id="customTime" placeholder="Adicionar horário (ex: 13:15)" />
+            <button class="btn btn-outline" type="button" id="addTimeBtn">Adicionar horário</button>
+            <button class="btn" type="button" id="resetTimesBtn">Restaurar padrão</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-shell settings-card" id="servicos-config">
+        <header style="display: flex; flex-direction: column; gap: 0.35rem;">
+          <h2>Serviços (Especialidades da Casa)</h2>
+          <p class="settings-hint">Gerencie os serviços exibidos na seção do site (nome, preço e descrição).</p>
+        </header>
+        <div class="settings-grid" style="align-items: start;">
+          <div class="form-group" style="grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 180px; gap: 0.6rem;">
+            <input id="newServiceName" placeholder="Nome do serviço" />
+            <input id="newServicePrice" placeholder="Preço (ex: R$ 95)" />
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <textarea id="newServiceDesc" placeholder="Descrição do serviço"></textarea>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <button class="btn btn-primary" type="button" id="addServiceBtn">Adicionar serviço</button>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Serviços cadastrados</label>
+            <ul id="servicesList" style="list-style: none; display: grid; gap: 0.6rem; padding: 0;"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-shell settings-card" id="simulador-config">
+        <header style="display: flex; flex-direction: column; gap: 0.35rem;">
+          <h2>Simulador de celular (reservas)</h2>
+          <p class="settings-hint">Defina os serviços exibidos na lista do simulador (nome, preço e linha menor).</p>
+        </header>
+        <div class="settings-grid" style="align-items: start;">
+          <div class="form-group" style="grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 180px; gap: 0.6rem;">
+            <input id="newPhoneServiceName" placeholder="Nome do serviço" />
+            <input id="newPhoneServicePrice" placeholder="Preço (ex: R$ 95)" />
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <input id="newPhoneServiceSubtitle" placeholder="Descrição curta (ex: 30 min • Styling incluso)" />
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <button class="btn btn-primary" type="button" id="addPhoneServiceBtn">Adicionar ao simulador</button>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Serviços do simulador</label>
+            <ul id="phoneServicesList" style="list-style: none; display: grid; gap: 0.6rem; padding: 0;"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast">Dados sincronizados com sucesso.</div>
+
+    <script>
+      const appointmentsKey = "blackgold_appointments";
+
+      const readAppointments = () => {
+        try {
+          return JSON.parse(localStorage.getItem(appointmentsKey) || "[]");
+        } catch (error) {
+          console.error("Erro ao ler agendamentos", error);
+          return [];
+        }
+      };
+
+      const writeAppointments = (appointments) => {
+        localStorage.setItem(appointmentsKey, JSON.stringify(appointments));
+        window.dispatchEvent(new Event("appointmentsUpdated"));
+      };
+
+      const toast = document.getElementById("toast");
+      const showToast = (message) => {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2800);
+      };
+
+      const formatDate = (dateValue) => {
+        try {
+          return new Date(dateValue).toLocaleDateString("pt-BR", {
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+          });
+        } catch (error) {
+          return dateValue;
+        }
+      };
+
+      const renderStats = (appointments) => {
+        const totalCount = document.getElementById("totalCount");
+        const confirmedCount = document.getElementById("confirmedCount");
+        const pendingCount = document.getElementById("pendingCount");
+        const canceledCount = document.getElementById("canceledCount");
+
+        const counts = appointments.reduce(
+          (acc, appointment) => {
+            acc.total += 1;
+            switch (appointment.status) {
+              case "Confirmado":
+                acc.confirmed += 1;
+                break;
+              case "Cancelado":
+                acc.canceled += 1;
+                break;
+              case "Concluído":
+                acc.completed += 1;
+                break;
+              default:
+                acc.pending += 1;
+            }
+            return acc;
+          },
+          { total: 0, confirmed: 0, pending: 0, canceled: 0, completed: 0 }
+        );
+
+        if (totalCount) totalCount.textContent = counts.total;
+        if (confirmedCount) confirmedCount.textContent = counts.confirmed;
+        if (pendingCount) pendingCount.textContent = counts.pending;
+        if (canceledCount) canceledCount.textContent = counts.canceled;
+      };
+
+      const statusClassMap = {
+        Pendente: "status-pendente",
+        Confirmado: "status-confirmado",
+        Concluído: "status-concluido",
+        Cancelado: "status-cancelado",
+      };
+
+      const statusOptions = ["Pendente", "Confirmado", "Concluído", "Cancelado"];
+
+      const createRowHTML = (appointment) => {
+        const statusClass = statusClassMap[appointment.status] || statusClassMap.Pendente;
+        return `
+          <tr data-id="${appointment.id}">
+            <td>
+              <strong>${appointment.clientName}</strong>
+              <div style="color: var(--muted); font-size: 0.8rem;">${appointment.clientPhone || ""}</div>
+            </td>
+            <td>
+              ${appointment.service}
+              <div style="color: var(--muted); font-size: 0.8rem;">${appointment.notes || "Sem observações"}</div>
+            </td>
+            <td>${appointment.barber}</td>
+            <td>${formatDate(appointment.date)}<div style="color: var(--muted); font-size: 0.8rem;">${appointment.time}</div></td>
+            <td><span class="status-pill ${statusClass}">${appointment.status}</span></td>
+            <td>
+              <div class="table-actions">
+                <button class="icon-btn whatsapp-btn" type="button" title="Enviar WhatsApp" data-action="whatsapp">
+                  ✆
+                </button>
+                <select class="status-select" aria-label="Selecionar status">
+                  ${statusOptions
+                    .map((status) => `<option value="${status}" ${status === appointment.status ? "selected" : ""}>${status}</option>`)
+                    .join("")}
+                </select>
+                <button class="icon-btn" type="button" title="Remover reserva">✖</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      };
+
+      const applyFilters = (appointments) => {
+        const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+        const statusFilter = document.getElementById("statusFilter").value;
+        const barberFilter = document.getElementById("barberFilter").value;
+
+        return appointments.filter((appointment) => {
+          const matchesSearch = [appointment.clientName, appointment.service, appointment.barber]
+            .filter(Boolean)
+            .some((value) => value.toLowerCase().includes(searchTerm));
+
+          const matchesStatus = statusFilter ? appointment.status === statusFilter : true;
+          const matchesBarber = barberFilter ? appointment.barber === barberFilter : true;
+
+          return matchesSearch && matchesStatus && matchesBarber;
+        });
+      };
+
+      const renderTable = () => {
+        const appointments = readAppointments();
+        renderStats(appointments);
+
+        const filtered = applyFilters(appointments);
+        const tableBody = document.getElementById("appointmentsTable");
+        const emptyState = document.getElementById("emptyState");
+
+        if (!tableBody) return;
+
+        if (!filtered.length) {
+          tableBody.innerHTML = "";
+          emptyState?.removeAttribute("hidden");
+          return;
+        }
+
+        emptyState?.setAttribute("hidden", "true");
+        tableBody.innerHTML = filtered
+          .slice()
+          .sort((a, b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`))
+          .map(createRowHTML)
+          .join("");
+      };
+
+      const updateAppointmentStatus = (id, status) => {
+        const appointments = readAppointments();
+        const updated = appointments.map((appointment) =>
+          appointment.id === id ? { ...appointment, status } : appointment
+        );
+        writeAppointments(updated);
+        renderTable();
+        showToast(`Status atualizado para "${status}".`);
+      };
+
+      const deleteAppointment = (id) => {
+        const appointments = readAppointments();
+        const updated = appointments.filter((appointment) => appointment.id !== id);
+        writeAppointments(updated);
+        renderTable();
+        showToast("Reserva removida.");
+      };
+
+      document.getElementById("appointmentsTable")?.addEventListener("change", (event) => {
+        const target = event.target;
+        if (target.classList.contains("status-select")) {
+          const row = target.closest("tr");
+          const id = row?.dataset.id;
+          const status = target.value;
+          if (id && status) updateAppointmentStatus(id, status);
+        }
+      });
+
+      document.getElementById("appointmentsTable")?.addEventListener("click", (event) => {
+        const target = event.target;
+        if (target.closest("[data-action='whatsapp']")) {
+          const row = target.closest("tr");
+          const id = row?.dataset.id;
+          const appointments = readAppointments();
+          const appointment = appointments.find((item) => item.id === id);
+          if (!appointment || !appointment.clientPhone) {
+            showToast("Sem número de WhatsApp para esta reserva.");
+            return;
+          }
+          const phoneNumber = appointment.clientPhone.replace(/\D/g, "");
+          const businessName = getSettings().businessName;
+          const message = encodeURIComponent(
+            `Olá ${appointment.clientName}! Aqui é da ${businessName}. Estamos entrando em contato sobre seu agendamento de ${appointment.service} em ${formatDate(
+              appointment.date
+            )} às ${appointment.time}.`
+          );
+          window.open(`https://wa.me/55${phoneNumber}?text=${message}`, "_blank");
+        }
+
+        if (target.closest(".icon-btn") && target.closest(".icon-btn").dataset.action !== "whatsapp") {
+          const row = target.closest("tr");
+          const id = row?.dataset.id;
+          if (id && confirm("Deseja remover esta reserva?")) {
+            deleteAppointment(id);
+          }
+        }
+      });
+
+      document.querySelectorAll("#searchInput, #statusFilter, #barberFilter").forEach((element) => {
+        element.addEventListener("input", renderTable);
+        element.addEventListener("change", renderTable);
+      });
+
+      document.getElementById("syncData")?.addEventListener("click", () => {
+        renderTable();
+        showToast("Dados sincronizados com sucesso.");
+      });
+
+      document.getElementById("exportCsv")?.addEventListener("click", () => {
+        const appointments = readAppointments();
+        if (!appointments.length) {
+          showToast("Nenhum dado para exportar.");
+          return;
+        }
+
+        const header = ["Cliente", "Telefone", "Email", "Serviço", "Barbeiro", "Data", "Hora", "Status", "Observações"];
+        const rows = appointments.map((appointment) => [
+          appointment.clientName,
+          appointment.clientPhone,
+          appointment.clientEmail,
+          appointment.service,
+          appointment.barber,
+          appointment.date,
+          appointment.time,
+          appointment.status,
+          appointment.notes?.replace(/\n/g, " ") || "",
+        ]);
+
+        const csvContent = [header, ...rows]
+          .map((row) => row.map((cell) => `"${(cell ?? "").toString().replace(/"/g, '""')}"`).join(";"))
+          .join("\n");
+
+        const blob = new Blob(["\ufeff" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `reservas_black_gold_${Date.now()}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast("Arquivo CSV gerado.");
+      });
+
+      document.querySelector(".logout-btn")?.addEventListener("click", () => {
+        showToast("Sessão encerrada (simulação).");
+      });
+
+      const sidebar = document.querySelector("aside");
+      const toggleSidebar = () => {
+        sidebar?.classList.toggle("open");
+      };
+
+      document.querySelector(".mobile-sidebar-toggle")?.addEventListener("click", toggleSidebar);
+
+      document.querySelectorAll(".side-nav a[href^='#']").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          const targetId = link.getAttribute("href");
+          const section = document.querySelector(targetId);
+          if (section) {
+            section.scrollIntoView({ behavior: "smooth", block: "start" });
+            document.querySelectorAll(".side-nav a").forEach((navLink) => navLink.classList.remove("active"));
+            link.classList.add("active");
+            if (sidebar?.classList.contains("open")) toggleSidebar();
+          }
+        });
+      });
+
+      window.addEventListener("appointmentsUpdated", renderTable);
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("currentYear").textContent = new Date().getFullYear();
+        renderTable();
+        loadSettings();
+      });
+
+      const settingsKey = "blackgold_settings";
+      const makeDefaultTimes = () => {
+        const times = [];
+        const start = 10 * 60; // 10:00
+        const end = 21 * 60;   // 21:00
+        for (let m = start; m <= end; m += 30) {
+          const h = String(Math.floor(m / 60)).padStart(2, "0");
+          const min = String(m % 60).padStart(2, "0");
+          times.push(`${h}:${min}`);
+        }
+        return times;
+      };
+      const defaultSettings = {
+        businessName: "Black & Gold Barber",
+        businessPhone: "(11) 4000-1234",
+        businessEmail: "contato@blackgoldbarber.com",
+        businessHours: "Terça a Sábado • 10h às 21h",
+        businessAddress: "Rua do Estilo, 123 • Centro • São Paulo",
+        barbers: ["Bruno Alves", "Henrique Souza", "Igor Campos", "Luan Ribeiro"],
+        services: [
+          { name: "Corte Signature", price: "R$ 110", description: "Consultoria de estilo + acabamento com navalha e finalização com produtos importados." },
+          { name: "Barba Ritual", price: "R$ 95", description: "Ritual completo com toalhas aromáticas, óleos aquecidos e modelagem personalizada." },
+          { name: "Experiência Royal", price: "R$ 210", description: "Corte + Barba + Skincare com máscaras minerais e massagem facial tonificante." },
+          { name: "Pigmentação Capilar", price: "R$ 180", description: "Técnica avançada para redefinir contornos e cobrir falhas com naturalidade." },
+          { name: "Day Spa Masculino", price: "R$ 260", description: "Detox capilar, hidratação, revitalização da pele e alinhamento de barba." },
+          { name: "Kids Edition", price: "R$ 75", description: "Experiência lúdica com profissionais especializados em cortes infantis." },
+        ],
+        phoneServices: [
+          { name: "Corte Executivo", price: "R$ 95", subtitle: "30 min • Styling incluso" },
+          { name: "Barba Premium", price: "R$ 85", subtitle: "Toalha quente • Óleos nobres" },
+          { name: "Combo Black", price: "R$ 160", subtitle: "Corte + Barba + Skincare" },
+        ],
+        availableTimes: makeDefaultTimes(),
+      };
+
+      const readSettings = () => {
+        try {
+          return JSON.parse(localStorage.getItem(settingsKey) || "{}");
+        } catch (error) {
+          console.error("Erro ao ler configurações", error);
+          return {};
+        }
+      };
+
+      const getSettings = () => ({
+        ...defaultSettings,
+        ...readSettings(),
+      });
+
+      const writeSettings = (settings) => {
+        localStorage.setItem(settingsKey, JSON.stringify(settings));
+        showToast("Configurações salvas.");
+        window.dispatchEvent(new Event("settingsUpdated"));
+      };
+
+      const loadSettings = () => {
+        const settings = getSettings();
+        const form = document.getElementById("settingsForm");
+        if (!form) return;
+        Object.entries(settings).forEach(([key, value]) => {
+          const field = form.querySelector(`[name="${key}"]`);
+          if (field) field.value = value;
+        });
+
+        renderBarbersSection(settings.barbers || defaultSettings.barbers);
+        renderTimesSection(settings.availableTimes || defaultSettings.availableTimes);
+        updateBarberFilterOptions(settings.barbers || defaultSettings.barbers);
+        renderServicesSection(settings.services || defaultSettings.services);
+        renderPhoneServicesSection(settings.phoneServices || defaultSettings.phoneServices);
+      };
+
+      document.getElementById("saveSettings")?.addEventListener("click", () => {
+        const form = document.getElementById("settingsForm");
+        if (!form) return;
+        const formData = new FormData(form);
+        const current = getSettings();
+        const updates = {
+          businessName: (formData.get("businessName") || "").toString().trim() || defaultSettings.businessName,
+          businessPhone: (formData.get("businessPhone") || "").toString().trim() || defaultSettings.businessPhone,
+          businessEmail: (formData.get("businessEmail") || "").toString().trim() || defaultSettings.businessEmail,
+          businessHours: (formData.get("businessHours") || "").toString().trim() || defaultSettings.businessHours,
+          businessAddress: (formData.get("businessAddress") || "").toString().trim() || defaultSettings.businessAddress,
+        };
+        // Preserva listas e demais campos não presentes no formulário
+        writeSettings({ ...current, ...updates });
+        loadSettings();
+      });
+
+      document.getElementById("clearSettings")?.addEventListener("click", () => {
+        const form = document.getElementById("settingsForm");
+        if (!form) return;
+        form.reset();
+        localStorage.removeItem(settingsKey);
+        showToast("Configurações limpas.");
+        window.dispatchEvent(new Event("settingsUpdated"));
+        loadSettings();
+      });
+
+      const renderBarbersSection = (barbers) => {
+        const list = document.getElementById("barbersList");
+        if (!list) return;
+        list.innerHTML = (barbers || [])
+          .map(
+            (name) => `
+            <li style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; border: 1px solid rgba(203, 161, 53, 0.2); border-radius: 10px; padding: 0.6rem 0.8rem;">
+              <span>${name}</span>
+              <button class="btn btn-outline" type="button" data-action="remove-barber" data-name="${name}">Remover</button>
+            </li>
+          `
+          )
+          .join("");
+      };
+
+      const updateBarberFilterOptions = (barbers) => {
+        const filter = document.getElementById("barberFilter");
+        if (!filter) return;
+        const options = ["", ...(barbers || [])];
+        filter.innerHTML = options
+          .map((name, idx) => (idx === 0 ? `<option value="">Todos os barbeiros</option>` : `<option value="${name}">${name}</option>`))
+          .join("");
+      };
+
+      document.getElementById("addBarberBtn")?.addEventListener("click", () => {
+        const input = document.getElementById("newBarberName");
+        const name = input?.value.trim();
+        if (!name) {
+          showToast("Informe o nome do barbeiro.");
+          return;
+        }
+        const settings = getSettings();
+        const next = Array.from(new Set([...(settings.barbers || []), name]));
+        writeSettings({ ...settings, barbers: next });
+        renderBarbersSection(next);
+        updateBarberFilterOptions(next);
+        input.value = "";
+      });
+
+      document.getElementById("barbersList")?.addEventListener("click", (event) => {
+        const target = event.target;
+        if (target && target.matches("[data-action='remove-barber']")) {
+          const name = target.getAttribute("data-name");
+          const settings = getSettings();
+          const next = (settings.barbers || []).filter((n) => n !== name);
+          writeSettings({ ...settings, barbers: next });
+          renderBarbersSection(next);
+          updateBarberFilterOptions(next);
+        }
+      });
+
+      const renderTimesSection = (availableTimes) => {
+        const grid = document.getElementById("timesGrid");
+        if (!grid) return;
+        const defaults = makeDefaultTimes();
+        // incluir horários personalizados que já existam
+        const allTimes = Array.from(new Set([...(defaults || []), ...(availableTimes || [])])).sort();
+        grid.innerHTML = allTimes
+          .map((t) => {
+            const checked = (availableTimes || []).includes(t) ? "checked" : "";
+            return `
+              <label style="display:flex; align-items:center; gap:0.5rem;">
+                <input type="checkbox" value="${t}" ${checked} class="time-checkbox" />
+                ${t}
+              </label>
+            `;
+          })
+          .join("");
+      };
+
+      document.getElementById("timesGrid")?.addEventListener("change", (event) => {
+        const target = event.target;
+        if (target && target.classList.contains("time-checkbox")) {
+          const t = target.value;
+          const settings = getSettings();
+          let next = new Set(settings.availableTimes || []);
+          if (target.checked) {
+            next.add(t);
+          } else {
+            next.delete(t);
+          }
+          next = Array.from(next).sort();
+          writeSettings({ ...settings, availableTimes: next });
+        }
+      });
+
+      document.getElementById("addTimeBtn")?.addEventListener("click", () => {
+        const input = document.getElementById("customTime");
+        const raw = input?.value.trim();
+        if (!raw || !/^\d{2}:\d{2}$/.test(raw)) {
+          showToast("Informe um horário válido (HH:MM).");
+          return;
+        }
+        const [hh, mm] = raw.split(":");
+        const h = parseInt(hh, 10);
+        const m = parseInt(mm, 10);
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+          showToast("Horário fora do formato válido.");
+          return;
+        }
+        const t = `${hh}:${mm}`;
+        const settings = getSettings();
+        const next = Array.from(new Set([...(settings.availableTimes || []), t])).sort();
+        writeSettings({ ...settings, availableTimes: next });
+        renderTimesSection(next);
+        input.value = "";
+      });
+
+      document.getElementById("resetTimesBtn")?.addEventListener("click", () => {
+        const defaults = makeDefaultTimes();
+        const settings = getSettings();
+        writeSettings({ ...settings, availableTimes: defaults });
+        renderTimesSection(defaults);
+        showToast("Horários restaurados ao padrão.");
+      });
+
+      const renderServicesSection = (services) => {
+        const list = document.getElementById("servicesList");
+        if (!list) return;
+        list.innerHTML = (services || [])
+          .map((svc, idx) => `
+            <li style="display:flex; gap:0.6rem; align-items:flex-start; justify-content:space-between; border:1px solid rgba(203, 161, 53, 0.2); border-radius:10px; padding:0.6rem 0.8rem;">
+              <div style="display:grid; gap:0.25rem;">
+                <strong>${svc.name}</strong>
+                <small style="color:var(--muted)">${svc.description}</small>
+                <span style="color:var(--accent-strong); font-weight:600">${svc.price}</span>
+              </div>
+              <button class="btn btn-outline" type="button" data-action="remove-service" data-index="${idx}">Remover</button>
+            </li>
+          `)
+          .join("");
+      };
+
+      document.getElementById("addServiceBtn")?.addEventListener("click", () => {
+        const nameEl = document.getElementById("newServiceName");
+        const priceEl = document.getElementById("newServicePrice");
+        const descEl = document.getElementById("newServiceDesc");
+        const name = nameEl?.value.trim();
+        const price = priceEl?.value.trim();
+        const description = descEl?.value.trim();
+        if (!name || !price || !description) {
+          showToast("Preencha nome, preço e descrição do serviço.");
+          return;
+        }
+        const settings = getSettings();
+        const next = [...(settings.services || [])];
+        next.push({ name, price, description });
+        writeSettings({ ...settings, services: next });
+        renderServicesSection(next);
+        nameEl.value = "";
+        priceEl.value = "";
+        descEl.value = "";
+      });
+
+      document.getElementById("servicesList")?.addEventListener("click", (event) => {
+        const target = event.target;
+        if (target && target.matches("[data-action='remove-service']")) {
+          const idx = parseInt(target.getAttribute("data-index"), 10);
+          const settings = getSettings();
+          const next = [...(settings.services || [])];
+          next.splice(idx, 1);
+          writeSettings({ ...settings, services: next });
+          renderServicesSection(next);
+        }
+      });
+
+      const renderPhoneServicesSection = (phoneServices) => {
+        const list = document.getElementById("phoneServicesList");
+        if (!list) return;
+        list.innerHTML = (phoneServices || [])
+          .map((svc, idx) => `
+            <li style="display:flex; gap:0.6rem; align-items:flex-start; justify-content:space-between; border:1px solid rgba(203, 161, 53, 0.2); border-radius:10px; padding:0.6rem 0.8rem;">
+              <div style="display:grid; gap:0.25rem;">
+                <strong>${svc.name}</strong>
+                <small style="color:var(--muted)">${svc.subtitle}</small>
+                <span style="color:var(--accent-strong); font-weight:600">${svc.price}</span>
+              </div>
+              <button class="btn btn-outline" type="button" data-action="remove-phone-service" data-index="${idx}">Remover</button>
+            </li>
+          `)
+          .join("");
+      };
+
+      document.getElementById("addPhoneServiceBtn")?.addEventListener("click", () => {
+        const nameEl = document.getElementById("newPhoneServiceName");
+        const priceEl = document.getElementById("newPhoneServicePrice");
+        const subEl = document.getElementById("newPhoneServiceSubtitle");
+        const name = nameEl?.value.trim();
+        const price = priceEl?.value.trim();
+        const subtitle = subEl?.value.trim();
+        if (!name || !price || !subtitle) {
+          showToast("Preencha nome, preço e descrição (linha menor) do simulador.");
+          return;
+        }
+        const settings = getSettings();
+        const next = [...(settings.phoneServices || [])];
+        next.push({ name, price, subtitle });
+        writeSettings({ ...settings, phoneServices: next });
+        renderPhoneServicesSection(next);
+        nameEl.value = "";
+        priceEl.value = "";
+        subEl.value = "";
+      });
+
+      document.getElementById("phoneServicesList")?.addEventListener("click", (event) => {
+        const target = event.target;
+        if (target && target.matches("[data-action='remove-phone-service']")) {
+          const idx = parseInt(target.getAttribute("data-index"), 10);
+          const settings = getSettings();
+          const next = [...(settings.phoneServices || [])];
+          next.splice(idx, 1);
+          writeSettings({ ...settings, phoneServices: next });
+          renderPhoneServicesSection(next);
+        }
+      });
+    </script>
+  </body>
+</html>
